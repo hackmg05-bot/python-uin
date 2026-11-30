@@ -12,6 +12,7 @@ from scolarite.calculs import (
     trouver_notes_manquantes,
 )
 from scolarite.donnees import COEFFICIENTS, Fiches, Inscription, Notes
+from scolarite.registre import chercher_etudiant
 
 UNIVERSITE = "Université Islamique du Niger"
 ANNEE = "2026-2027"
@@ -29,7 +30,7 @@ def afficher_entete() -> None:
 
 def afficher_releve(matricule: str, etudiants: Fiches, notes: Notes) -> None:
     """Affiche le relevé de notes de l'étudiant portant ce matricule."""
-    fiche = etudiants[matricule]
+    fiche = chercher_etudiant(etudiants, matricule)
     notes_etudiant = notes.get(matricule, {})
 
     print()
