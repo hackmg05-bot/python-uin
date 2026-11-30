@@ -100,3 +100,11 @@ def test_le_rapport_ecrit_deux_tableaux_et_deux_graphiques(
     assert all(chemin.stat().st_size > 0 for chemin in chemins)
     relu = pd.read_csv(chemins[0], sep=";", index_col="module")
     assert relu.loc["Programmation Python", "moyenne"] == pytest.approx(11.4)
+
+
+def test_sans_aucune_note_le_rapport_se_limite_aux_tableaux(
+    registre: Registre, tmp_path: Path
+) -> None:
+    chemins = produire_rapport(registre, tmp_path)
+
+    assert [chemin.suffix for chemin in chemins] == [".csv", ".csv"]

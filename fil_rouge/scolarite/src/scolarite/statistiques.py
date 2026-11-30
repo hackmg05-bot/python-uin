@@ -102,17 +102,25 @@ def tracer_modules_par_filiere(notes: pd.DataFrame, chemin: Path) -> None:
 
 
 def produire_rapport(registre: Registre, dossier: Path) -> list[Path]:
-    """Écrit les tableaux et les graphiques du rapport, et renvoie leurs chemins."""
+    """Écrit les tableaux et les graphiques du rapport, et renvoie leurs chemins.
+    Tant qu'aucune note n'est enregistrée, seuls les tableaux sont écrits :
+    il n'y a rien à tracer.
+    """
     dossier.mkdir(parents=True, exist_ok=True)
     notes = tableau_des_notes(registre)
-    chemins = [
+    tableaux = [
         dossier / "statistiques_modules.csv",
         dossier / "statistiques_filieres.csv",
+    ]
+    statistiques_par_module(notes).to_csv(tableaux[0], sep=";", encoding="utf-8")
+    statistiques_par_filiere(notes).to_csv(tableaux[1], sep=";", encoding="utf-8")
+    if notes["note"].isna().all():
+        return tableaux
+
+    graphiques = [
         dossier / "moyennes_par_module.png",
         dossier / "modules_par_filiere.png",
     ]
-    statistiques_par_module(notes).to_csv(chemins[0], sep=";", encoding="utf-8")
-    statistiques_par_filiere(notes).to_csv(chemins[1], sep=";", encoding="utf-8")
-    tracer_moyennes_par_module(notes, chemins[2])
-    tracer_modules_par_filiere(notes, chemins[3])
-    return chemins
+    tracer_moyennes_par_module(notes, graphiques[0])
+    tracer_modules_par_filiere(notes, graphiques[1])
+    return tableaux + graphiques
