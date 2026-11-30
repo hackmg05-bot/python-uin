@@ -5,7 +5,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from scolarite.erreurs import ScolariteError
+from scolarite.erreurs import ScolariteError, StockageError
 from scolarite.modeles import Bourse, Etudiant, EtudiantBoursier, Module
 from scolarite.registre import Registre
 from scolarite.stockage import Stockage
@@ -22,10 +22,24 @@ def lire_note(texte: str) -> float:
 
 
 def lire_lignes(chemin: Path) -> list[tuple[int, dict[str, str]]]:
-    """Renvoie les lignes d'un fichier CSV, chacune avec son numéro dans le fichier."""
-    with chemin.open(encoding="utf-8", newline="") as fichier:
-        lecteur = csv.DictReader(fichier, delimiter=SEPARATEUR)
-        return [(lecteur.line_num, ligne) for ligne in lecteur]
+    """Renvoie les lignes d'un fichier CSV, chacune avec son numéro dans le fichier.
+
+    Lève StockageError si le fichier n'existe pas.
+    """
+    try:
+        with chemin.open(encoding="utf-8", newline="") as fichier:
+            lecteur = csv.DictReader(fichier, delimiter=SEPARATEUR)
+            return [(lecteur.line_num, ligne) for ligne in lecteur]
+    except FileNotFoundError as erreur:
+        raise StockageError(f"Fichier de données introuvable : {chemin}") from erreur
+
+
+def ecrire_lignes(chemin: Path, titres: list[str], lignes: list[list[object]]) -> None:
+    """Écrit un fichier CSV : la ligne de titres, puis les lignes de données."""
+    with chemin.open("w", encoding="utf-8", newline="") as fichier:
+        redacteur = csv.writer(fichier, delimiter=SEPARATEUR)
+        redacteur.writerow(titres)
+        redacteur.writerows(lignes)
 
 
 def creer_etudiant(ligne: dict[str, str]) -> Etudiant:
@@ -46,7 +60,6 @@ class StockageCSV(Stockage):
 
     def charger(self) -> tuple[Registre, list[str]]:
         """Construit le registre à partir des fichiers CSV.
-
         Une ligne fautive est ignorée et signalée ; elle n'arrête pas le chargement.
         """
         registre = Registre()
@@ -75,22 +88,55 @@ class StockageCSV(Stockage):
 
         return registre, anomalies
 
-    def enregistrer_notes(self, registre: Registre) -> None:
+    def enregistrer_tout(self, registre: Registre) -> None:
+        """Écrit les quatre fichiers CSV à partir du registre."""
+        self.dossier.mkdir(parents=True, exist_ok=True)
+        ecrire_lignes(
+            self.dossier / "modules.csv",
+            ["nom", "coefficient"],
+            [[module.nom, module.coefficient] for module in registre.modules],
+        )
+
+        etudiants: list[list[object]] = []
+        inscriptions: list[list[object]] = []
+        for etudiant in registre.etudiants:
+            ligne: list[object] = [
+                etudiant.matricule,
+                etudiant.nom,
+                etudiant.filiere,
+                "",
+                "",
+            ]
+            if isinstance(etudiant, EtudiantBoursier):
+                ligne[3:] = [etudiant.bourse.organisme, etudiant.bourse.taux]
+            etudiants.append(ligne)
+            for inscription in etudiant.inscriptions:
+                inscriptions.append([etudiant.matricule, inscription.module.nom])
+
+        titres = ["matricule", "nom", "filiere", "organisme", "taux"]
+        ecrire_lignes(self.dossier / "etudiants.csv", titres, etudiants)
+        ecrire_lignes(
+            self.dossier / "inscriptions.csv", ["matricule", "module"], inscriptions
+        )
+        self._ecrire_notes(registre)
+
+    def enregistrer_note(
+        self, registre: Registre, matricule: str, nom_module: str
+    ) -> None:
+        """Récrit le fichier notes.csv en entier : un fichier CSV ne se modifie pas sur place."""
+        self._ecrire_notes(registre)
+
+    def _ecrire_notes(self, registre: Registre) -> None:
         """Écrit toutes les notes du registre dans le fichier notes.csv."""
-        chemin = self.dossier / "notes.csv"
-        with chemin.open("w", encoding="utf-8", newline="") as fichier:
-            redacteur = csv.writer(fichier, delimiter=SEPARATEUR)
-            redacteur.writerow(["matricule", "module", "note"])
-            for etudiant in registre.etudiants:
-                for inscription in etudiant.inscriptions:
-                    if inscription.note is not None:
-                        redacteur.writerow(
-                            [
-                                etudiant.matricule,
-                                inscription.module.nom,
-                                inscription.note,
-                            ]
-                        )
+        notes: list[list[object]] = [
+            [etudiant.matricule, inscription.module.nom, inscription.note]
+            for etudiant in registre.etudiants
+            for inscription in etudiant.inscriptions
+            if inscription.note is not None
+        ]
+        ecrire_lignes(
+            self.dossier / "notes.csv", ["matricule", "module", "note"], notes
+        )
 
 
 def exporter_releve(dossier: Path, etudiant: Etudiant) -> Path:

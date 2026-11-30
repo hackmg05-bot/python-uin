@@ -1,5 +1,6 @@
 """Point d'entrée de l'application de scolarité : le menu principal."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -11,14 +12,15 @@ from scolarite.affichage import (
     afficher_filieres,
     afficher_releve,
 )
-from scolarite.erreurs import ScolariteError
-from scolarite.fichiers import StockageCSV, exporter_releve
+from scolarite.erreurs import ScolariteError, StockageError
+from scolarite.fabrique import creer_stockage
+from scolarite.fichiers import exporter_releve
 from scolarite.registre import Registre
 from scolarite.saisie import saisir_reel
 from scolarite.stockage import Stockage
 
-DOSSIER_DONNEES = Path("donnees")
 DOSSIER_SORTIES = Path("sorties")
+VARIABLE_STOCKAGE = "SCOLARITE_STOCKAGE"
 
 
 def saisir_et_enregistrer_note(registre: Registre, stockage: Stockage) -> None:
@@ -27,19 +29,19 @@ def saisir_et_enregistrer_note(registre: Registre, stockage: Stockage) -> None:
     nom_module = input("Module : ").strip()
     note = saisir_reel("Note : ")
     registre.enregistrer_note(etudiant.matricule, nom_module, note)
-    stockage.enregistrer_notes(registre)
+    stockage.enregistrer_note(registre, etudiant.matricule, nom_module)
     print(f"Note enregistrée : {note:.2f} en {nom_module} pour {etudiant.nom}.")
 
 
 def main() -> None:
     """Charge les données, affiche le menu et exécute les choix de l'utilisateur."""
-    stockage: Stockage = StockageCSV(DOSSIER_DONNEES)
     try:
+        stockage = creer_stockage(os.environ.get(VARIABLE_STOCKAGE, "csv"))
         registre, anomalies = stockage.charger()
-    except FileNotFoundError as erreur:
-        print(f"Fichier de données introuvable : {erreur.filename}")
-        print("Lancez l'application depuis le dossier du projet.")
+    except StockageError as erreur:
+        print(f"Démarrage impossible : {erreur}")
         sys.exit(1)
+
     afficher_entete()
     print(f"{len(registre)} étudiants et {len(registre.modules)} modules chargés.")
     if anomalies:

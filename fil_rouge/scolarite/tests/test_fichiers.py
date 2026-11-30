@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from scolarite.erreurs import StockageError
 from scolarite.fichiers import StockageCSV, exporter_releve, lire_note
 from scolarite.modeles import EtudiantBoursier
 
@@ -74,22 +75,38 @@ def test_charger_signale_les_lignes_fautives_avec_leur_numero(dossier: Path) -> 
     assert anomalies[2].startswith("notes.csv, ligne 5")
 
 
-def test_charger_sans_fichier_leve_file_not_found(tmp_path: Path) -> None:
-    with pytest.raises(FileNotFoundError):
+def test_charger_sans_fichier_leve_une_erreur_de_stockage(tmp_path: Path) -> None:
+    with pytest.raises(StockageError, match=r"modules\.csv"):
         StockageCSV(tmp_path).charger()
 
 
-def test_les_notes_enregistrees_sont_relues_a_l_identique(dossier: Path) -> None:
+def test_une_note_enregistree_est_relue_a_l_identique(dossier: Path) -> None:
     stockage = StockageCSV(dossier)
     registre, _ = stockage.charger()
     registre.enregistrer_note("UIN-2024-0137", "SGBDR Oracle", 12)
 
-    stockage.enregistrer_notes(registre)
+    stockage.enregistrer_note(registre, "UIN-2024-0137", "SGBDR Oracle")
     relu, anomalies = StockageCSV(dossier).charger()
-
     salima = relu.chercher_etudiant("UIN-2024-0137")
     assert salima.chercher_inscription("SGBDR Oracle").note == 12
     assert [a for a in anomalies if a.startswith("notes.csv")] == []
+
+
+def test_enregistrer_tout_recree_les_quatre_fichiers(
+    dossier: Path, tmp_path: Path
+) -> None:
+    registre, _ = StockageCSV(dossier).charger()
+    copie = tmp_path / "copie"
+
+    StockageCSV(copie).enregistrer_tout(registre)
+    relu, anomalies = StockageCSV(copie).charger()
+
+    assert anomalies == []
+    assert [etudiant.nom for etudiant in relu.etudiants] == [
+        "Adam Moussa Salima",
+        "Kader Seyni",
+    ]
+    assert isinstance(relu.chercher_etudiant("UIN-2024-0092"), EtudiantBoursier)
 
 
 def test_exporter_releve_ecrit_un_fichier_json(dossier: Path, tmp_path: Path) -> None:
