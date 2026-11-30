@@ -2,8 +2,8 @@
 
 from datetime import date
 
-from scolarite.calculs import determiner_decision
-from scolarite.modeles import Etudiant
+from scolarite.baremes import Decision
+from scolarite.modeles import Etudiant, EtudiantBoursier
 from scolarite.registre import Registre
 
 UNIVERSITE = "Université Islamique du Niger"
@@ -26,6 +26,8 @@ def afficher_releve(etudiant: Etudiant) -> None:
     print(f"Étudiant  : {etudiant.nom}")
     print(f"Matricule : {etudiant.matricule}")
     print(f"Filière   : {etudiant.filiere}")
+    if isinstance(etudiant, EtudiantBoursier):
+        print(f"Bourse    : {etudiant.bourse}")
     print("-" * LARGEUR)
     print(f"{'Module':<30}{'Coef.':>6}{'Note':>8}  Décision")
     for inscription in etudiant.inscriptions:
@@ -39,6 +41,8 @@ def afficher_releve(etudiant: Etudiant) -> None:
     moyenne = etudiant.moyenne_generale
     if moyenne is not None:
         print(f"{'Moyenne générale':<36}{moyenne:>8.2f}  {etudiant.mention}")
+    print(f"{'Décision du jury':<36}{etudiant.decision:>8}")
+    print(f"{'Frais de scolarité':<36}{etudiant.calculer_frais():>8} FCFA")
 
 
 def afficher_classement(registre: Registre) -> None:
@@ -49,10 +53,9 @@ def afficher_classement(registre: Registre) -> None:
     for rang, etudiant in enumerate(registre.classement(), start=1):
         moyenne = etudiant.moyenne_generale
         if moyenne is not None:
-            decision = determiner_decision(moyenne)
             print(
                 f"{rang:<6}{etudiant.nom:<24}{moyenne:>8.2f}  "
-                f"{etudiant.mention:<12}{decision}"
+                f"{etudiant.mention:<12}{etudiant.decision}"
             )
 
 
@@ -63,6 +66,18 @@ def afficher_filieres(registre: Registre) -> None:
         print(f"{filiere} ({len(etudiants)})")
         for etudiant in etudiants:
             print(f"  {etudiant}")
+
+
+def afficher_bilan(registre: Registre) -> None:
+    """Affiche le nombre d'étudiants par décision et le total des frais attendus."""
+    print()
+    for decision in Decision:
+        nombre = sum(
+            1 for etudiant in registre.etudiants if etudiant.decision is decision
+        )
+        print(f"{decision:<12}: {nombre}")
+    total = sum(etudiant.calculer_frais() for etudiant in registre.etudiants)
+    print(f"Frais de scolarité attendus : {total} FCFA")
 
 
 def afficher_controle(registre: Registre) -> None:
