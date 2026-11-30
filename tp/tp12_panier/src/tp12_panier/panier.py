@@ -22,7 +22,7 @@ def calculer_taux_remise(montant: int) -> float:
     Le taux vaut 0.10 à partir de 50 000 FCFA, 0.05 à partir de 20 000 FCFA,
     et 0 en dessous. Les seuils sont inclus.
     """
-    if montant > SEUIL_GRANDE_REMISE:
+    if montant >= SEUIL_GRANDE_REMISE:
         return 0.10
     if montant >= SEUIL_PETITE_REMISE:
         return 0.05
@@ -69,7 +69,7 @@ class Panier:
         """
         if prix <= 0 or quantite <= 0:
             raise QuantiteInvalideError(f"Prix ou quantité incorrects pour {nom}.")
-        self._lignes[nom] = (prix, quantite)
+        self._lignes[nom] = (prix, self.quantite(nom) + quantite)
 
     def retirer(self, nom: str, quantite: int = 1) -> None:
         """Retire une quantité d'un article.
@@ -85,7 +85,10 @@ class Panier:
             raise QuantiteInvalideError(
                 f"Il n'y a que {presente} {nom} dans le panier."
             )
-        self._lignes[nom] = (prix, presente - quantite)
+        if quantite == presente:
+            del self._lignes[nom]
+        else:
+            self._lignes[nom] = (prix, presente - quantite)
 
     def calculer_total(self) -> int:
         """Renvoie le montant des achats, avant remise."""
