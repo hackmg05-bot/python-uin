@@ -1,0 +1,7 @@
+[project]
+name = "scolarite"
+version = "0.1.0"
+description = "Gestion des inscriptions et des résultats de l'UIN"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = []
