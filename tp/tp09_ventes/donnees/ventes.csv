@@ -1,0 +1,12 @@
+jour;client;article;quantite;prix
+lundi;Oumarou;riz;5;600
+lundi;Mariama;sucre;2;850
+mardi;Oumarou;huile;1;1500
+mardi;Farida;riz;10;600
+mercredi;Mariama;riz;trois;600
+mercredi;Oumarou;sucre;4;850
+jeudi;Hamza;lait;6;500
+jeudi;Farida;huile;2
+vendredi;Oumarou;lait;2;500
+vendredi;Mariama;huile;1;1500
+vendredi;Hamza;savon;0;350

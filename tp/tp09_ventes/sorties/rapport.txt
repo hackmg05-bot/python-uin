@@ -1,0 +1,13 @@
+Chiffre d'affaires par article
+------------------------------
+riz                  9000 FCFA
+sucre                5100 FCFA
+lait                 4000 FCFA
+huile                3000 FCFA
+------------------------------
+Total               21100 FCFA
+
+Anomalies
+  ligne 6 : invalid literal for int() with base 10: 'trois'
+  ligne 9 : ligne incomplète
+  ligne 12 : quantité ou prix négatif ou nul

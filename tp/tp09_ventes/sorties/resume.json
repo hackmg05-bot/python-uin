@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-30",
+  "ventes_valides": 8,
+  "total": 21100,
+  "par_article": {
+    "riz": 9000,
+    "sucre": 5100,
+    "huile": 3000,
+    "lait": 4000
+  },
+  "par_client": {
+    "Oumarou": 8900,
+    "Mariama": 3200,
+    "Farida": 6000,
+    "Hamza": 3000
+  },
+  "par_jour": {
+    "lundi": 4700,
+    "mardi": 7500,
+    "mercredi": 3400,
+    "jeudi": 3000,
+    "vendredi": 2500
+  }
+}
