@@ -1,0 +1,1 @@
+"""Stockage d'une bibliothèque."""
