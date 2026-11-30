@@ -5,6 +5,11 @@ from datetime import date
 from scolarite.baremes import Decision
 from scolarite.modeles import Etudiant, EtudiantBoursier
 from scolarite.registre import Registre
+from scolarite.statistiques import (
+    statistiques_par_filiere,
+    statistiques_par_module,
+    tableau_des_notes,
+)
 
 UNIVERSITE = "Université Islamique du Niger"
 ANNEE = "2026-2027"
@@ -87,3 +92,25 @@ def afficher_controle(registre: Registre) -> None:
     print("Inscriptions sans note :")
     for etudiant, inscription in registre.inscriptions_sans_note():
         print(f"  {etudiant.nom} - {inscription.module.nom}")
+
+
+def afficher_statistiques(registre: Registre) -> None:
+    """Affiche les statistiques par module et par filière."""
+    notes = tableau_des_notes(registre)
+    print()
+    print("Statistiques par module")
+    print("-" * LARGEUR)
+    print(f"{'Module':<26}{'Notes':>6}{'Moy.':>7}{'Min.':>7}{'Max.':>7}{'Réussite':>9}")
+    for module, ligne in statistiques_par_module(notes).iterrows():
+        print(
+            f"{module:<26}{ligne['notes']:>6.0f}{ligne['moyenne']:>7.2f}"
+            f"{ligne['minimum']:>7.2f}{ligne['maximum']:>7.2f}{ligne['taux']:>7.0f} %"
+        )
+    print()
+    print("Statistiques par filière")
+    print("-" * LARGEUR)
+    print(f"{'Filière':<26}{'Étudiants':>10}{'Moyenne':>9}{'Validés':>9}")
+    for filiere, ligne in statistiques_par_filiere(notes).iterrows():
+        print(
+            f"{filiere:<26}{ligne['etudiants']:>10.0f}{ligne['moyenne']:>9.2f}{ligne['valides']:>9.0f}"
+        )

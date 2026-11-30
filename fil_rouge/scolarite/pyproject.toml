@@ -5,6 +5,8 @@ description = "Gestion des inscriptions et des résultats de l'UIN"
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
+    "matplotlib",
+    "pandas",
     "psycopg[binary]",
 ]
 
@@ -19,6 +21,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "mypy",
+    "pandas-stubs",
     "pytest",
     "pytest-cov",
     "ruff",

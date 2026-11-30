@@ -11,15 +11,18 @@ from scolarite.affichage import (
     afficher_entete,
     afficher_filieres,
     afficher_releve,
+    afficher_statistiques,
 )
 from scolarite.erreurs import ScolariteError, StockageError
 from scolarite.fabrique import creer_stockage
 from scolarite.fichiers import exporter_releve
 from scolarite.registre import Registre
 from scolarite.saisie import saisir_reel
+from scolarite.statistiques import produire_rapport
 from scolarite.stockage import Stockage
 
 DOSSIER_SORTIES = Path("sorties")
+DOSSIER_RAPPORTS = Path("rapports")
 VARIABLE_STOCKAGE = "SCOLARITE_STOCKAGE"
 
 
@@ -58,6 +61,7 @@ def main() -> None:
         print("5. Enregistrer une note")
         print("6. Exporter un relevé en JSON")
         print("7. Bilan de l'année")
+        print("8. Statistiques et graphiques")
         print("0. Quitter")
 
         try:
@@ -81,11 +85,16 @@ def main() -> None:
                     print(f"Relevé écrit dans {chemin}")
                 case "7":
                     afficher_bilan(registre)
+                case "8":
+                    afficher_statistiques(registre)
+                    print()
+                    for chemin in produire_rapport(registre, DOSSIER_RAPPORTS):
+                        print(f"Fichier écrit : {chemin}")
                 case "0":
                     print("Fin du programme. Jazakoumoullahou Khayran !")
                     break
                 case _:
-                    print("Choix invalide : tapez un chiffre de 0 à 7.")
+                    print("Choix invalide : tapez un chiffre de 0 à 8.")
         except ScolariteError as erreur:
             print(f"Opération refusée : {erreur}")
         except KeyboardInterrupt:
