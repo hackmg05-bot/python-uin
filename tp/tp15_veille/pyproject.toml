@@ -1,0 +1,21 @@
+[project]
+name = "tp15-veille"
+version = "0.1.0"
+description = "Outil de veille d'une salle informatique : rangement, sauvegarde, équipements"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
